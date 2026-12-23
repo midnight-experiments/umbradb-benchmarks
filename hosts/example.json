@@ -1,0 +1,1 @@
+{ "ssh": "user@server", "pidFile": "/path/to/server.pid", "admin": "http://127.0.0.1:8081", "pgContainer": "postgres", "database": "umbradb_preprod" }

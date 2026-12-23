@@ -1,0 +1,4 @@
+inputs/
+results/raw/
+node_modules/
+.DS_Store

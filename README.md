@@ -1,0 +1,73 @@
+# umbradb-benchmarks
+
+How much traffic one UmbraDB server holds, what fills up first, and what that means for the machine to rent.
+
+1. [Run it](#run-it)
+2. [What it measures](#what-it-measures)
+3. [Results](#results)
+4. [Size a deployment](#size-a-deployment)
+5. [Repo layout](#repo-layout)
+6. [Licence](#licence)
+
+## Run it
+
+Run it on a second machine, wired to the server. It needs Node.js 24 and [k6](https://k6.io).
+
+```sh
+./bench.sh --target http://<server>:<port> --host <short name> --host-file hosts/<short name>.json
+```
+
+**It pushes the server until it fails.** Do not point it at a server people are using. On a machine shared with other
+work, the host file can make it pause for that work.
+[docs/hosts.md](docs/hosts.md) has the set-up and the host file.
+
+## What it measures
+
+| Group | What |
+|---|---|
+| `lookups` | One block, transaction, token, manifest or set of parameters |
+| `lists` | Ranges of blocks, contract states and events, an address's outputs, the token list |
+| `files` | Private sync's public files, whole and by range, and masks |
+| `calls` | Private-sync calls with real encrypted requests, short (1 request) and full (32) |
+| `mixes` | Explorer, contract dApp, wallets that sync by address, wallets that sync privately, and all together |
+| `followers` | WebSocket connections that follow the chain |
+
+For each it finds the highest rate that holds, and records what the server's machine was doing.
+[docs/method.md](docs/method.md) has the rules.
+
+## Results
+
+One machine so far: Ryzen 7 2700X, 31 GiB, RTX 2060, 1 Gbps, UmbraDB `main` `14734767d` following Preprod. It is shared with
+other work, so read these as general numbers.
+
+| Traffic | Holds, requests a second | What fills up first |
+|---|---|---|
+| Lookups of one thing | 1,125 to 2,240 | The server's one main thread |
+| Contract states, 1.2 MB each | 78 | The network link and the main thread |
+| Private-sync calls, 1 request | 315 to 840 | Mostly the main thread |
+| Private-sync calls at the latest height, 32 requests | 13.5 to 79 | The network link |
+| A block explorer | 930 | Main thread |
+| Everything mixed | 575 | Main thread |
+
+[REPORT.md](REPORT.md) has every route, the build before it, and what changed.
+
+## Size a deployment
+
+```sh
+node bench/sizing.mjs --result results/<file>.json --requests-per-day 1000000 --peak 5 --instance-price <a month> --egress-price <a GB>
+```
+
+It gives the instances, the outgoing traffic and the monthly cost. [docs/sizing.md](docs/sizing.md) has the rule.
+
+## Repo layout
+
+| Path | What |
+|---|---|
+| `bench.sh` | The one command |
+| `bench/` | Inputs, load, sampler, report, comparison and sizing |
+| `results/` | One file for each machine and build |
+| `vendor/umbradb-client/` | UmbraDB's client, which builds the private-sync requests |
+
+## Licence
+
+Apache-2.0.

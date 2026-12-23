@@ -1,0 +1,52 @@
+# Method
+
+## One scenario
+
+1. **One caller alone**, 4 s: the response time with no waiting.
+2. **Many callers at once**, 6 s: 64 of them, 24 for files and private-sync calls. This gives the capacity.
+3. **Fixed rates** around the capacity, 5 s each, until the highest that passes is known to about 12 %.
+4. **That rate three times**, 8 s each. It holds if two of the three pass; if not, the rate goes down 20 %.
+5. **1.5 times the capacity**, 5 s: how the server behaves when it is asked for too much.
+
+Scenarios run one after another. Two at once would measure each other. Before each step the server has to answer
+`/chain/head` in under 100 ms twice and be at most one block behind.
+
+## When a rate passes
+
+- The slowest 1 % of answers (p99) is under the limit: 250 ms for lookups, 1 s for lists and mixes, 2 s for
+  private-sync calls, 3 s for files.
+- Fewer than 0.1 % of answers are wrong or missing.
+- At least 95 % of the rate was reached, and at most 1 % of the requests could not be started.
+- The server is never more than 3 blocks behind the chain.
+
+## What keeps the figures honest
+
+- **Requests arrive at a fixed rate**, also when the server slows down. A fixed number of callers would wait for it
+  and hide the delay.
+- **Inputs come from the chain**, drawn with a fixed seed: heights, transactions, addresses, and contracts in
+  proportion to how often they are called.
+- **Private-sync requests are real**, built by UmbraDB's own client. One answer for each table is decoded when the
+  inputs are collected. In the load, each answer has to have the right length and carry its request's SHA-256.
+- **Private-sync calls follow the chain**, as a wallet does: they name the latest height. The server answers older heights
+  on its processor, also when it has a GPU, so those are scenarios of their own (`…-past`).
+- **Disk stalls are kept apart.** A step during which the server waited for its disk is made again, twice at most. The
+  result file keeps what the stall did.
+- **A second probe** reads `/chain/head` four times a second during every step: what other users feel meanwhile.
+- **The load machine is watched too.** A step waits while that machine is busy with something else.
+- **The server follows the chain** during the run, as it does in use.
+
+## Comparing two builds
+
+`REPORT.md` puts two runs of one machine side by side, and so does `node bench/compare.mjs BEFORE.json AFTER.json`.
+
+- **Read the capacity first.** Routes that did not change moved by at most 5 % between the first two runs.
+- **The rate that holds moves more**, by up to 21 % on a route whose capacity did not change: one check that fails
+  lowers it by a fifth. Below 25 % it is called the same.
+- **Repeat what looks different** with a few unchanged routes beside it, before calling it a change.
+
+## What it leaves out
+
+- TLS, a proxy and the internet: the load goes to the server's own port on a local network.
+- The holdings routes, which need holders' keys.
+- Long runs: memory growth over hours is not measured.
+- The mixes' shares are assumptions. They are in `bench/scenarios.js`.
