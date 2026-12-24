@@ -15,20 +15,28 @@ const callOf = (area, name, size, back = 0) => ({
   },
 });
 
+// A list says how long it is, so its figures do not change with the server's default length. The scenarios named `…-default`
+// send no length: they show what a client gets that does not ask for one.
 export const SCENARIOS = {
   "chain-head": { kind: "lookup", module: "mod-chain", request: () => get("/chain/head") },
   "chain-block": { kind: "lookup", module: "mod-chain", request: ({ D, pick }) => get(`/chain/block?height=${pick(D.heights)}`) },
   "chain-transaction": { kind: "lookup", module: "mod-chain", request: ({ D, pick }) => get(`/chain/transaction?hash=${pick(D.transactions)}`) },
   "chain-parameters": { kind: "lookup", module: "mod-chain", request: () => get("/chain/parameters") },
   "chain-blocks-20": { kind: "list", module: "mod-chain", request: ({ D, pick }) => { const h = pick(D.heights); return get(`/chain/blocks?from=${h}&to=${h + 19}`); } },
-  "chain-blocks-range": { kind: "list", module: "mod-chain", request: ({ D, pick }) => get(`/chain/blocks?from=${pick(D.heights)}`) },
+  "chain-blocks-range": { kind: "list", module: "mod-chain", request: ({ D, pick }) => { const h = pick(D.heights); return get(`/chain/blocks?from=${h}&to=${h + 999}`); } },
+  "chain-blocks-default": { kind: "list", module: "mod-chain", request: ({ D, pick }) => get(`/chain/blocks?from=${pick(D.heights)}`) },
   "contracts-deploy": { kind: "lookup", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/deploy?address=${pick(D.contracts)}`) },
   "contracts-state": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/state?address=${pick(D.contracts)}`) },
-  "contracts-states": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/states?address=${pick(D.contracts)}&since=0`) },
-  "contracts-events": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/events?address=${pick(D.contracts)}`) },
-  "unshielded-outputs": { kind: "list", module: "mod-unshielded", request: ({ D, pick }) => get(`/unshielded/outputs?address=${pick(D.addresses)}`) },
-  "unshielded-changes": { kind: "list", module: "mod-unshielded", request: ({ D, pick, top }) => get(`/unshielded/changes?address=${pick(D.addresses)}&since=${top - 14400}`) },
+  "contracts-states": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/states?address=${pick(D.contracts)}&since=0&limit=100`) },
+  "contracts-states-default": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/states?address=${pick(D.contracts)}&since=0`) },
+  "contracts-events": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/events?address=${pick(D.contracts)}&limit=100`) },
+  "contracts-events-default": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/events?address=${pick(D.contracts)}`) },
+  "unshielded-outputs": { kind: "list", module: "mod-unshielded", request: ({ D, pick }) => get(`/unshielded/outputs?address=${pick(D.addresses)}&limit=100`) },
+  "unshielded-outputs-default": { kind: "list", module: "mod-unshielded", request: ({ D, pick }) => get(`/unshielded/outputs?address=${pick(D.addresses)}`) },
+  "unshielded-changes": { kind: "list", module: "mod-unshielded", request: ({ D, pick, top }) => get(`/unshielded/changes?address=${pick(D.addresses)}&since=${top - 14400}&limit=100`) },
+  "unshielded-changes-default": { kind: "list", module: "mod-unshielded", request: ({ D, pick, top }) => get(`/unshielded/changes?address=${pick(D.addresses)}&since=${top - 14400}`) },
   "tokens-list": { kind: "list", module: "token-metadata-api", request: () => get("/token-metadata/tokens?limit=100") },
+  "tokens-list-default": { kind: "list", module: "token-metadata-api", request: () => get("/token-metadata/tokens") },
   "tokens-one": { kind: "lookup", module: "token-metadata-api", request: ({ D, pick }) => { const t = pick(D.tokens); return get(`/token-metadata/tokens?contract=${t.contract}&domainSep=${t.domainSep}`); } },
   "shielded-manifest": { kind: "lookup", area: "shielded", module: "mod-shielded", request: () => get("/shielded/manifest") },
   "shielded-file": { kind: "file", area: "shielded", module: "mod-shielded", request: ({ manifest }) => ({ path: `/shielded/${manifest.height}/file/commitments`, bytes: manifest.commitments.entries * manifest.commitments.fileBytes }) },

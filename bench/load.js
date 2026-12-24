@@ -33,6 +33,9 @@ for (const n of names) {
 
 const heavy = names.some((n) => SCENARIOS[n].size === "full" || SCENARIOS[n].kind === "file");
 const most = Number(__ENV.MAXVUS || (heavy ? 400 : 3000));
+// Callers for one second of requests: a shorter pause of the server then shows in the response times, not as requests that
+// could not be started.
+const ready = Math.min(most, Math.max(10, Math.ceil(RATE)));
 const exact = Number.isInteger(RATE) ? { rate: RATE, timeUnit: "1s" } : { rate: Math.max(1, Math.round(RATE * 10)), timeUnit: "10s" };
 const thresholds = {};
 for (const n of names) {
@@ -42,7 +45,7 @@ export const options = {
   scenarios: {
     load: MODE === "callers"
       ? { executor: "constant-vus", vus: CALLERS, duration: `${SECONDS}s`, gracefulStop: "15s", exec: "load" }
-      : { executor: "constant-arrival-rate", ...exact, duration: `${SECONDS}s`, preAllocatedVUs: Math.min(most, Math.max(10, Math.ceil(RATE / 4))), maxVUs: most, gracefulStop: "15s", exec: "load" },
+      : { executor: "constant-arrival-rate", ...exact, duration: `${SECONDS}s`, preAllocatedVUs: ready, maxVUs: most, gracefulStop: "15s", exec: "load" },
     probe: { executor: "constant-arrival-rate", rate: 4, timeUnit: "1s", duration: `${SECONDS}s`, preAllocatedVUs: 4, maxVUs: 60, gracefulStop: "15s", exec: "probe" },
   },
   summaryTrendStats: ["avg", "min", "med", "p(90)", "p(95)", "p(99)", "max", "count"],

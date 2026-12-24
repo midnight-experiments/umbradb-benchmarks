@@ -26,7 +26,7 @@ work, the host file can make it pause for that work.
 | Group | What |
 |---|---|
 | `lookups` | One block, transaction, token, manifest or set of parameters |
-| `lists` | Ranges of blocks, contract states and events, an address's outputs, the token list |
+| `lists` | Ranges of blocks, contract states and events, an address's outputs, the token list; each also at the server's default length |
 | `files` | Private sync's public files, whole and by range, and masks |
 | `calls` | Private-sync calls with real encrypted requests, short (1 request) and full (32) |
 | `mixes` | Explorer, contract dApp, wallets that sync by address, wallets that sync privately, and all together |

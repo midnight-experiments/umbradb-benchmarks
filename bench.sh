@@ -30,7 +30,7 @@ if [ -n "$FRESH" ] || [ ! -f "$IN/inputs.json" ]; then node bench/collect.mjs --
 node bench/smoke.mjs --target "$TARGET" --inputs "$IN" | tee "$RAW/smoke.log"
 what() { case "$1" in
   lookups) echo chain-head,chain-block,chain-transaction,chain-parameters,contracts-deploy,tokens-one,shielded-manifest;;
-  lists) echo chain-blocks-20,chain-blocks-range,contracts-state,contracts-states,contracts-events,unshielded-outputs,unshielded-changes,tokens-list;;
+  lists) echo chain-blocks-20,chain-blocks-range,contracts-state,contracts-states,contracts-events,unshielded-outputs,unshielded-changes,tokens-list,chain-blocks-default,contracts-states-default,contracts-events-default,unshielded-outputs-default,unshielded-changes-default,tokens-list-default;;
   files) echo shielded-file,shielded-file-tail,shielded-masks;;
   calls) echo shielded-commitments-short,shielded-commitments-full,shielded-commitments-short-past,shielded-commitments-full-past,dust-first-coins-short,dust-generation-paths-short,dust-paths-short,dust-paths-full;;
   mixes) echo mix-explorer,mix-dapp,mix-wallet-public,mix-wallet-private,mix-no-states,mix-all;;
