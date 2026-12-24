@@ -19,6 +19,10 @@ Scenarios run one after another. Two at once would measure each other. Before ea
 - At least 95 % of the rate was reached, and at most 1 % of the requests could not be started.
 - The server is never more than 3 blocks behind the chain.
 
+A refused request counts as wrong. The server answers at most 64 private-sync calls at a time by default and refuses more
+with `503 server-busy`, so a wallet sends the call again after the seconds in `Retry-After`. Nearly all failed answers in
+the report are these.
+
 ## What keeps the figures honest
 
 - **Requests arrive at a fixed rate**, also when the server slows down. A fixed number of callers would wait for it

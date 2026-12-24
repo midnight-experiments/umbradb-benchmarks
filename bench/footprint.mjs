@@ -18,5 +18,6 @@ if (v.db) out["Database"] = gb(v.db);
 if (v.files) out["The server's own files"] = `${Math.round(v.files / 1e6)} MB`;
 out["Server process, memory in use"] = `${(v.rss / 2 ** 20).toFixed(1)} GiB`;
 out["Server process, most memory since its start"] = `${(v.peak / 2 ** 20).toFixed(1)} GiB`;
-out["Written to disk by the server process"] = `${Math.round((v.wrote / v.age) * 86400 / 1e9)} GB a day (${gb(v.wrote)} in ${(v.age / 3600).toFixed(1)} hours)`;
+const day = (v.wrote / v.age) * 86400 / 1e9;
+out["Written to disk by the server process"] = `${day < 1 ? "under 1" : Math.round(day)} GB a day (${v.wrote < 1e8 ? "under 0.1 GB" : gb(v.wrote)} in ${(v.age / 3600).toFixed(1)} hours)`;
 console.log(JSON.stringify(out, null, 1));

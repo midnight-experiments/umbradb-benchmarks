@@ -37,20 +37,21 @@ For each it finds the highest rate that holds, and records what the server's mac
 
 ## Results
 
-One machine: Ryzen 7 2700X, 31 GiB, RTX 2060, 1 Gbps, UmbraDB `main` `14734767d` following Preprod. It is shared with
-other work, so read these as general numbers.
+One machine: Ryzen 7 2700X, 31 GiB, RTX 2060, 1 Gbps, UmbraDB 0.20.0 beta following Preprod. It is shared with other
+work, so read these as general numbers.
 
 | Traffic | Holds, requests a second | What fills up first |
 |---|---|---|
-| Lookups of one thing | 1,125 to 2,240 | The server's one main thread |
-| Contract states, 1.2 MB each | 78 | The outgoing side of the network link and the main thread |
-| Private-sync calls, 1 request | 315 to 840 | Mostly the main thread |
-| Private-sync calls at the latest height, 32 requests | 13.5 to 79 | The incoming side of the network link |
-| A block explorer | 930 | The main thread and the database sessions |
-| Everything mixed | 575 | Main thread |
+| Lookups of one thing | 975 to 2,315 | The server's one main thread |
+| Contract states, 364 KB each when compressed | 305 | The outgoing side of the network link |
+| Private-sync calls, 1 request | 755 to 1,105 | Mostly the main thread |
+| Private-sync calls, 32 requests | 40 to 89 | The incoming side of the network link and the main thread |
+| A contract dApp | 855 | The outgoing side of the network link and the main thread |
+| A block explorer | 950 | The main thread |
+| Everything mixed | 1,090 | The main thread and the database sessions |
 
-One million requests of everything mixed send 78 GB and receive 2.3 GB, without headers. The heaviest answer is private
-sync's whole shielded file, 2.88 MB.
+One million requests of everything mixed send 29 GB and receive 2.6 GB, without headers. The heaviest answer is private
+sync's whole shielded file, 2.89 MB.
 
 [REPORT.md](REPORT.md) has every route, with response times, data transferred, memory and disk.
 
