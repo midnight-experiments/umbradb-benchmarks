@@ -14,7 +14,7 @@ export function args(argv = process.argv.slice(2)) {
   return out;
 }
 
-/** A small seeded generator (mulberry32), so that two runs draw the same heights from the same chain. */
+/** A small seeded generator (mulberry32): one seed always draws the same heights from the same chain. */
 export function seeded(seed) {
   let a = seed >>> 0;
   return () => {

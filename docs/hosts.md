@@ -3,7 +3,8 @@
 ## The machine that makes the load
 
 Node.js 24 and k6 (`brew install k6`, or k6's own packages for Linux). Wire it to the server: over a 1 Gbps link, about
-117 MB/s, large answers fill the link before they fill the server. The report says when that happened.
+117 MB/s, large answers and large requests fill the link before they fill the server. The report says when that
+happened, and in which direction.
 
 ## The server's machine
 

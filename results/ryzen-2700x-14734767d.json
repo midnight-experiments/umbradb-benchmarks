@@ -1,6 +1,6 @@
 {
  "label": "Ryzen 7 2700X + RTX 2060",
- "about": "UmbraDB 0.10.0 on Preprod, `main` 14734767d (pull requests 210 to 216 merged), following the chain. Private sync answers with `wgpu`; CUDA fails its probe on this machine. A shared machine: a Midnight node, two db-sync stacks and other containers run beside it. PostgreSQL is on a budget SATA SSD (Kingston A400). The load came over a 1 Gbps link.",
+ "about": "UmbraDB 0.10.0 on Preprod, `main` 14734767d, following the chain. Private sync answers with `wgpu`; CUDA fails its probe on this machine. A shared machine: a Midnight node, two db-sync stacks and other containers run beside it. PostgreSQL is on a budget SATA SSD (Kingston A400). The load came over a 1 Gbps link.",
  "host": {
   "cpu": "AMD Ryzen 7 2700X Eight-Core Processor",
   "threads": 16,
@@ -21408,27 +21408,5 @@
   "Server process, most memory since its start": "3.3 GiB",
   "Written to disk by the server process": "178 GB a day (8.2 GB in 1.1 hours)"
  },
- "build": "14734767d",
- "repeats": {
-  "chain-head": [
-   2018,
-   2036,
-   2052
-  ],
-  "shielded-manifest": [
-   2521,
-   2417,
-   2477
-  ],
-  "shielded-file-tail": [
-   1957,
-   1944,
-   1957
-  ],
-  "shielded-masks": [
-   2005,
-   1922,
-   2028
-  ]
- }
+ "build": "14734767d"
 }

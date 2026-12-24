@@ -34,15 +34,15 @@ Scenarios run one after another. Two at once would measure each other. Before ea
 - **A second probe** reads `/chain/head` four times a second during every step: what other users feel meanwhile.
 - **The load machine is watched too.** A step waits while that machine is busy with something else.
 - **The server follows the chain** during the run, as it does in use.
+- **Data is counted twice**: the bodies by the load machine, the traffic by the network counters of the server's machine.
+  The report gives the bodies, and what the network adds to them.
 
-## Comparing two builds
+## How precise the figures are
 
-`REPORT.md` puts two runs of one machine side by side, and so does `node bench/compare.mjs BEFORE.json AFTER.json`.
-
-- **Read the capacity first.** Routes that did not change moved by at most 5 % between the first two runs.
-- **The rate that holds moves more**, by up to 21 % on a route whose capacity did not change: one check that fails
-  lowers it by a fifth. Below 25 % it is called the same.
-- **Repeat what looks different** with a few unchanged routes beside it, before calling it a change.
+- **The capacity** is good to about 10 %. For answers of several hundred KB it reads 10 to 30 % too high: requests that
+  are still open when the 6 s end are counted too.
+- **The rate that holds** is good to about 25 %: a rate that fails its check is lowered by a fifth.
+- So a route's rate can come out a little above its capacity. Read the two as equal then.
 
 ## What it leaves out
 

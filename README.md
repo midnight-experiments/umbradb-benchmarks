@@ -37,19 +37,22 @@ For each it finds the highest rate that holds, and records what the server's mac
 
 ## Results
 
-One machine so far: Ryzen 7 2700X, 31 GiB, RTX 2060, 1 Gbps, UmbraDB `main` `14734767d` following Preprod. It is shared with
+One machine: Ryzen 7 2700X, 31 GiB, RTX 2060, 1 Gbps, UmbraDB `main` `14734767d` following Preprod. It is shared with
 other work, so read these as general numbers.
 
 | Traffic | Holds, requests a second | What fills up first |
 |---|---|---|
 | Lookups of one thing | 1,125 to 2,240 | The server's one main thread |
-| Contract states, 1.2 MB each | 78 | The network link and the main thread |
+| Contract states, 1.2 MB each | 78 | The outgoing side of the network link and the main thread |
 | Private-sync calls, 1 request | 315 to 840 | Mostly the main thread |
-| Private-sync calls at the latest height, 32 requests | 13.5 to 79 | The network link |
-| A block explorer | 930 | Main thread |
+| Private-sync calls at the latest height, 32 requests | 13.5 to 79 | The incoming side of the network link |
+| A block explorer | 930 | The main thread and the database sessions |
 | Everything mixed | 575 | Main thread |
 
-[REPORT.md](REPORT.md) has every route, the build before it, and what changed.
+One million requests of everything mixed send 78 GB and receive 2.3 GB, without headers. The heaviest answer is private
+sync's whole shielded file, 2.88 MB.
+
+[REPORT.md](REPORT.md) has every route, with response times, data transferred, memory and disk.
 
 ## Size a deployment
 
@@ -57,14 +60,14 @@ other work, so read these as general numbers.
 node bench/sizing.mjs --result results/<file>.json --requests-per-day 1000000 --peak 5 --instance-price <a month> --egress-price <a GB>
 ```
 
-It gives the instances, the outgoing traffic and the monthly cost. [docs/sizing.md](docs/sizing.md) has the rule.
+It gives the instances, the traffic in both directions and the monthly cost. [docs/sizing.md](docs/sizing.md) has the rule.
 
 ## Repo layout
 
 | Path | What |
 |---|---|
 | `bench.sh` | The one command |
-| `bench/` | Inputs, load, sampler, report, comparison and sizing |
+| `bench/` | Inputs, load, sampler, report and sizing |
 | `results/` | One file for each machine and build |
 | `vendor/umbradb-client/` | UmbraDB's client, which builds the private-sync requests |
 

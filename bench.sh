@@ -12,7 +12,7 @@ usage() { cat <<'U'
   --build TEXT       the UmbraDB build, for example its commit
   --host-file FILE   how to sample the server's machine (docs/hosts.md); without it only the client's figures are taken
   --groups LIST      lookups,lists,files,calls,mixes,followers (default: all, one after another)
-  --name NAME        the name of this run's result files (default: the host and today's date)
+  --name NAME        the name of this run's result files (default: the host and the build, or today's date without --build)
   --fresh            collect the inputs again
 U
 }
@@ -22,7 +22,7 @@ while [ $# -gt 0 ]; do case "$1" in
   --groups) GROUPS_=$2; shift 2;; --name) NAME=$2; shift 2;; --build) BUILD=$2; shift 2;; --fresh) FRESH=1; shift;; -h|--help) usage; exit 0;; *) echo "not an option: $1" >&2; usage >&2; exit 2;; esac; done
 [ -n "$TARGET" ] && [ -n "$HOST" ] || { usage >&2; exit 2; }
 for tool in node k6; do command -v $tool >/dev/null || { echo "$tool is not installed (docs/hosts.md)" >&2; exit 1; }; done
-NAME=${NAME:-$HOST-$(date -u +%F)}
+NAME=${NAME:-$HOST-${BUILD:-$(date -u +%F)}}; NAME=${NAME//[^A-Za-z0-9._-]/-}
 IN="$PWD/inputs/$HOST"; RAW="results/raw/$NAME"
 [ ! -e "results/$NAME.json" ] || { echo "results/$NAME.json exists: give this run another --name" >&2; exit 1; }
 mkdir -p "$RAW"

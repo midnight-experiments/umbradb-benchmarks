@@ -6,6 +6,7 @@
 - **0.6** leaves room for a slower database, a catch-up after a restart and growth. `--headroom` changes it.
 - **An instance is a server and its own database.** Only one process can write to a database, so a second instance
   brings a second copy of the data.
-- **Outgoing traffic** is requests × the mix's average answer. Providers bill it apart from the machine.
+- **Outgoing and incoming traffic** are requests × the mix's average answer and request, without headers. Providers
+  usually bill the outgoing side, apart from the machine.
 
 The script knows no prices. Give it your provider's.

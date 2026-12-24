@@ -1,5 +1,5 @@
-// Joins a run's raw group files and the machine's description into the one result file of a machine and a day.
-//   node bench/merge.mjs --raw results/raw/<host>-<date> --host-info FILE --label TEXT --about TEXT --out results/<host>-<date>.json
+// Joins a run's raw group files and the machine's description into the one result file of a machine and a build.
+//   node bench/merge.mjs --target URL --raw results/raw/<host>-<build> --host-info FILE --label TEXT --about TEXT --build TEXT --out results/<host>-<build>.json
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { args } from "./lib.mjs";
