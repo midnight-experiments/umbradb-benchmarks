@@ -1,5 +1,5 @@
 // The k6 script of every load step. One scenario or one mix, at a fixed arrival rate or with a fixed number of callers.
-//   -e TARGET=… -e INPUTS=<folder> -e WHAT=<scenario or mix> -e MODE=rate|callers -e RATE=… -e CALLERS=… -e SECONDS=… -e OUT=…
+//   -e TARGET=… -e INPUTS=<folder> -e WHAT=<scenario or mix> -e MODE=rate|callers -e RATE=… -e CALLERS=… -e SECONDS=… -e OUT=… -e LATEST=<address of bench/follow.mjs>
 import http from "k6/http";
 import { check } from "k6";
 import { Counter, Rate, Trend } from "k6/metrics";
@@ -8,6 +8,7 @@ import exec from "k6/execution";
 import { MIXES, SCENARIOS } from "./scenarios.js";
 
 const T = __ENV.TARGET;
+const LATEST = __ENV.LATEST;
 const WHAT = __ENV.WHAT;
 const MODE = __ENV.MODE || "rate";
 const SECONDS = Number(__ENV.SECONDS || 10);
@@ -39,6 +40,7 @@ const ready = Math.min(most, Math.max(10, Math.ceil(RATE)));
 const exact = Number.isInteger(RATE) ? { rate: RATE, timeUnit: "1s" } : { rate: Math.max(1, Math.round(RATE * 10)), timeUnit: "10s" };
 const thresholds = {};
 for (const n of names) {
+  if (SCENARIOS[n].gzip) thresholds[`data_received{ep:${n}}`] = ["count>=0"];
   for (const m of ["took", "answer_bytes", "bad"]) thresholds[`${m}{ep:${n}}`] = [m === "bad" ? "rate>=0" : "max>=0"];
 }
 export const options = {
@@ -61,40 +63,27 @@ const bad = new Rate("bad");
 const statuses = {};
 for (const s of ["0", "400", "404", "410", "413", "429", "500", "502", "503", "504", "other", "wrong"]) statuses[s] = new Counter(`status_${s}`);
 
-export function setup() {
-  const manifests = {};
-  for (const area of ["shielded", "dust"]) {
-    if (names.some((n) => SCENARIOS[n].area === area)) manifests[area] = http.get(`${T}/${area}/manifest`).json();
-  }
-  return { manifests, at: Date.now() };
-}
-
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
-let fresh = null;
 function choose() {
   let x = Math.random() * total;
   for (const n of names) { x -= parts[n]; if (x < 0) return n; }
   return names[names.length - 1];
 }
 
-export function load(data) {
+export function load() {
   const n = choose();
   const s = SCENARIOS[n];
-  // As a wallet that follows the chain: every answer's X-Umbra-Height tells of a new block, and the manifest is then
-  // read again, so calls name the latest height. An older one is answered another way (on the CPU).
-  if (s.area && fresh === null) fresh = { at: data.at, manifests: data.manifests, seen: 0 };
-  if (s.area && (fresh.seen > fresh.manifests[s.area].height || Date.now() - fresh.at > 60000) && Date.now() - (fresh.tried || 0) > 100) {
-    fresh.tried = Date.now();
-    const got = http.get(`${T}/${s.area}/manifest`, { tags: { ep: "manifest" } });
-    if (got.status === 200) { fresh.manifests = { ...fresh.manifests, [s.area]: got.json() }; fresh.at = Date.now(); }
-  }
-  const m = s.area ? fresh.manifests : null;
-  const r = s.request({ D, top: top[0], pick, manifest: s.area ? m[s.area] : null, calls: calls[0] });
-  const params = { headers: r.headers || {}, responseType: s.kind === "file" || s.kind === "call" ? "binary" : "text", timeout: "30s", tags: { ep: n } };
+  // k6 counts the bytes a caller receives under these tags.
+  exec.vu.metrics.tags.ep = n;
+  // The latest manifest, from the one that follows the chain for all callers, so a call names the latest height. An older
+  // one is answered another way (on the CPU).
+  const manifest = s.area ? http.get(`${LATEST}/${s.area}`).json() : null;
+  const r = s.request({ D, top: top[0], pick, manifest, calls: calls[0] });
+  const headers = { ...r.headers, ...(s.gzip ? { "Accept-Encoding": "gzip" } : {}) };
+  const params = { headers, responseType: s.kind === "file" || s.kind === "call" || s.gzip ? "binary" : "text", timeout: "30s", tags: { ep: n } };
   const res = s.call
     ? http.post(`${T}${r.path}`, bodies[n], { ...params, headers: { "Content-Type": "application/octet-stream" } })
     : http.get(`${T}${r.path}`, params);
-  if (fresh !== null) fresh.seen = Math.max(fresh.seen, Number(res.headers["X-Umbra-Height"] || 0));
   let ok = res.status === 200 || res.status === 206;
   const length = res.body ? (typeof res.body === "string" ? res.body.length : res.body.byteLength) : 0;
   let status = String(res.status);
@@ -105,9 +94,14 @@ export function load(data) {
     const want = calls[0][s.call].firstRequestSha256[__VU % 4];
     for (let i = 0; i < 32 && ok; i++) if (got[i] !== parseInt(want.substr(2 * i, 2), 16)) { ok = false; status = "wrong"; }
   }
-  if (ok && s.kind !== "file" && s.kind !== "call" && res.body[0] !== "{") { ok = false; status = "wrong"; }
+  if (ok && s.kind !== "file" && s.kind !== "call") {
+    // Every answer is JSON, but a contract's state: its bytes, which start with their format's name, or JSON from an older server.
+    const start = typeof res.body === "string" ? res.body.slice(0, 9) : String.fromCharCode(...new Uint8Array(res.body).subarray(0, 9));
+    const type = res.headers["Content-Type"] || "";
+    if (!(type.startsWith("application/json") ? start[0] === "{" : s.gzip && type === "application/octet-stream" && start === "midnight:")) { ok = false; status = "wrong"; }
+  }
   took.add(res.timings.duration, { ep: n });
-  answerBytes.add(length, { ep: n });
+  if (!s.gzip) answerBytes.add(length, { ep: n });
   if (s.call) sentBytes.add(bodies[n].byteLength);
   bad.add(!ok, { ep: n });
   if (!ok) (statuses[status] || statuses.other).add(1);

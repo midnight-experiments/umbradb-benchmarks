@@ -1,4 +1,5 @@
 // What the benchmark asks for: the scenarios (one route each) and the mixes. Used by k6 and by Node.js.
+// `area` is the private-sync module whose latest manifest the request is made from. `gzip` asks for a compressed answer.
 // `kind` gives the response-time limit (LIMITS) a rate has to keep.
 export const LIMITS = { lookup: 250, list: 1000, file: 3000, call: 2000, mix: 1000 };
 
@@ -26,7 +27,7 @@ export const SCENARIOS = {
   "chain-blocks-range": { kind: "list", module: "mod-chain", request: ({ D, pick }) => { const h = pick(D.heights); return get(`/chain/blocks?from=${h}&to=${h + 999}`); } },
   "chain-blocks-default": { kind: "list", module: "mod-chain", request: ({ D, pick }) => get(`/chain/blocks?from=${pick(D.heights)}`) },
   "contracts-deploy": { kind: "lookup", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/deploy?address=${pick(D.contracts)}`) },
-  "contracts-state": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/state?address=${pick(D.contracts)}`) },
+  "contracts-state": { kind: "list", module: "mod-contracts", gzip: true, request: ({ D, pick }) => get(`/contracts/state?address=${pick(D.contracts)}`) },
   "contracts-states": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/states?address=${pick(D.contracts)}&since=0&limit=100`) },
   "contracts-states-default": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/states?address=${pick(D.contracts)}&since=0`) },
   "contracts-events": { kind: "list", module: "mod-contracts", request: ({ D, pick }) => get(`/contracts/events?address=${pick(D.contracts)}&limit=100`) },
@@ -38,7 +39,7 @@ export const SCENARIOS = {
   "tokens-list": { kind: "list", module: "token-metadata-api", request: () => get("/token-metadata/tokens?limit=100") },
   "tokens-list-default": { kind: "list", module: "token-metadata-api", request: () => get("/token-metadata/tokens") },
   "tokens-one": { kind: "lookup", module: "token-metadata-api", request: ({ D, pick }) => { const t = pick(D.tokens); return get(`/token-metadata/tokens?contract=${t.contract}&domainSep=${t.domainSep}`); } },
-  "shielded-manifest": { kind: "lookup", area: "shielded", module: "mod-shielded", request: () => get("/shielded/manifest") },
+  "shielded-manifest": { kind: "lookup", module: "mod-shielded", request: () => get("/shielded/manifest") },
   "shielded-file": { kind: "file", area: "shielded", module: "mod-shielded", request: ({ manifest }) => ({ path: `/shielded/${manifest.height}/file/commitments`, bytes: manifest.commitments.entries * manifest.commitments.fileBytes }) },
   "shielded-file-tail": { kind: "file", area: "shielded", module: "mod-shielded", request: ({ manifest }) => ({ path: `/shielded/${manifest.height}/file/commitments`, headers: { Range: "bytes=-3600" }, bytes: 3600 }) },
   "shielded-masks": { kind: "file", area: "shielded", module: "mod-shielded", request: ({ manifest }) => ({ path: `/shielded/${manifest.height}/masks/commitments/0/0?genesis=${manifest.genesis}`, bytes: 14848 }) },

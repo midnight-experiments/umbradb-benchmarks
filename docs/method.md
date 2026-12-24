@@ -32,9 +32,13 @@ Scenarios run one after another. Two at once would measure each other. Before ea
   proportion to how often they are called.
 - **Private-sync requests are real**, built by UmbraDB's own client. One answer for each table is decoded when the
   inputs are collected. In the load, each answer has to have the right length and carry its request's SHA-256.
-- **Private-sync calls follow the chain**, as a wallet does: they name the latest height. A caller hears of a new block
-  with its next answer, so its first call after a block still names the height before. The server answers older heights
-  on its processor, also when it has a GPU, so those are scenarios of their own (`…-past`).
+- **Private-sync calls follow the chain**, as a subscribed wallet does: they name the latest height. The load machine
+  follows the chain once, over the server's WebSocket, and tells every caller of a new height as soon as the server serves
+  it. The server answers older heights on its processor, also when it has a GPU, so those are scenarios of their own
+  (`…-past`).
+- **A contract's state is asked for as its bytes, compressed**: `contracts-state` sends `Accept-Encoding: gzip` and no format.
+  A server that only has the JSON form answers that, and it counts as right too. A compressed answer's size is what
+  arrived, with its headers (under 1 KB).
 - **Disk stalls are kept apart.** A step during which the server waited for its disk is made again, twice at most. The
   result file keeps what the stall did.
 - **A second probe** reads `/chain/head` four times a second during every step: what other users feel meanwhile.
