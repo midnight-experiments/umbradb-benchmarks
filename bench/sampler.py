@@ -26,9 +26,15 @@ def gpu():
 def sessions():
     if not o.pg_container: return
     q = ("select count(*) filter (where state='active'), count(*) filter (where state like 'idle in%'), count(*) "
-         "from pg_stat_activity where datname=current_database() and application_name='umbradb' \\watch 1\n")
+         "from pg_stat_activity where datname=current_database() and application_name='umbradb';\n")
     c = subprocess.Popen(["docker", "exec", "-i", o.pg_container, "psql", "-U", "postgres", "-d", o.database, "-AtqX"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    children.append(c); c.stdin.write(q); c.stdin.flush()
+    children.append(c)
+    # Asked once a second from here: when this program ends, psql reaches the end of its input and closes its session.
+    def ask():
+        try:
+            while True: c.stdin.write(q); c.stdin.flush(); time.sleep(1)
+        except (BrokenPipeError, ValueError): pass
+    threading.Thread(target=ask, daemon=True).start()
     for line in c.stdout:
         m = re.match(r"^(\d+)\|(\d+)\|(\d+)$", line.strip())
         if m: latest["pg"] = {"active": int(m[1]), "inTransaction": int(m[2]), "sessions": int(m[3])}
